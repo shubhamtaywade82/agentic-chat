@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { NexumClient, NexumHttpError, describeNexumError } from "@/lib/nexum"
-import { nexumHostUrl } from "@/lib/nexum-client"
+import { guardApiRequest, nexumHostUrl } from "@/lib/nexum-client"
 
 /**
  * Tool calls from OpenUI-rendered components (`Query(...)`, `@Run`), proxied
@@ -14,6 +14,8 @@ import { nexumHostUrl } from "@/lib/nexum-client"
  * Response: `{ ok: true, data: unknown } | { ok: false, error: string }`
  */
 export async function POST(req: NextRequest) {
+  const denied = guardApiRequest(req)
+  if (denied) return denied
   const body = ((await req.json().catch(() => null)) ?? {}) as {
     tool?: unknown
     args?: Record<string, unknown>

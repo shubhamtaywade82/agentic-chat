@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
 import { NexumClient, NexumHttpError, describeNexumError } from "@/lib/nexum"
-import { nexumHostUrl } from "@/lib/nexum-client"
+import { guardApiRequest, nexumHostUrl } from "@/lib/nexum-client"
 
 /**
  * What the Nexum server can do (tools, skills, models, MCP servers, output
@@ -8,7 +8,9 @@ import { nexumHostUrl } from "@/lib/nexum-client"
  *
  * Response: `{ ok: true, capabilities } | { ok: false, error: string }`
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const denied = guardApiRequest(req)
+  if (denied) return denied
   const nexum = new NexumClient({ baseUrl: nexumHostUrl() })
   try {
     return NextResponse.json({ ok: true, capabilities: await nexum.capabilities.get() })

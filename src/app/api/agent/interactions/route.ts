@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { NexumClient, NexumHttpError, describeNexumError, type InteractionResolution } from "@/lib/nexum"
-import { nexumHostUrl } from "@/lib/nexum-client"
+import { guardApiRequest, nexumHostUrl } from "@/lib/nexum-client"
 
 /**
  * Answers an approval or clarification a Nexum run is waiting on. The same
@@ -11,6 +11,8 @@ import { nexumHostUrl } from "@/lib/nexum-client"
  * Response: `{ ok: true } | { ok: false, error: string }`
  */
 export async function POST(req: NextRequest) {
+  const denied = guardApiRequest(req)
+  if (denied) return denied
   const body = ((await req.json().catch(() => null)) ?? {}) as {
     runId?: unknown
     interactionId?: unknown
