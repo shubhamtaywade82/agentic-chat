@@ -2,7 +2,7 @@ import { NextRequest } from "next/server"
 import { buildNexumOpenUIOffer } from "@/lib/openui/prompt"
 import { NexumClient, NexumHttpError, describeNexumError, type ApprovalMode, type CreateRunParams, type ModelTier, type PresentationMode } from "@/lib/nexum"
 import { APPROVAL_MODES, MODEL_TIERS } from "@/lib/agent-types"
-import { createNexumSession, nexumHostUrl } from "@/lib/nexum-client"
+import { createNexumSession, guardApiRequest, nexumHostUrl } from "@/lib/nexum-client"
 import { newTurnState, translateNexumEvent, type NexumEvent } from "@/lib/nexum/wire"
 
 type Send = (data: Record<string, unknown>) => void
@@ -82,6 +82,8 @@ function describeFailure(err: unknown, baseUrl: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  const denied = guardApiRequest(req)
+  if (denied) return denied
   const body = (await req.json().catch(() => null)) as {
     query?: unknown
     /** How much generated UI the user wants; Nexum decides each answer's actual format. */
